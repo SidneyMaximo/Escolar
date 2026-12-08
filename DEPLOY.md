@@ -95,6 +95,23 @@ location / {
 }
 ```
 
+### 3.4 Hostinger (Subdomínio — hospedagem compartilhada / hPanel)
+
+1. No **hPanel da Hostinger**, acesse **Domínios → Subdomínios** e crie o subdomínio desejado (ex.: `escola.maximosistemas.com`).
+2. Confirme que o **SSL/HTTPS gratuito** está ativado para o subdomínio.
+3. No projeto local, confira o arquivo `.env` (`VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY`, pois esses valores são embutidos no `dist/` durante o build) e execute:
+   ```bash
+   npm run build
+   ```
+   O Vite copia automaticamente `public/.htaccess` para `dist/.htaccess` (regra de rewrite SPA para evitar 404 ao recarregar `/entrar`, `/admin`, `/matricula`, etc.).
+4. No hPanel, abra o **Gerenciador de Arquivos** na pasta raiz do subdomínio (geralmente `public_html/escola` ou a pasta customizada definida ao criar o subdomínio) — ou conecte via FTP.
+5. Envie **todos** os arquivos e pastas de `dist/` (garantindo que `index.html`, `assets/` e `.htaccess` fiquem diretamente na raiz da pasta do subdomínio).
+6. No **Supabase Dashboard → Authentication → URL Configuration**, adicione:
+   - **Site URL:** `https://escola.maximosistemas.com`
+   - **Redirect URLs:** `https://escola.maximosistemas.com/**`
+
+> 💡 **Alternativa com deploy automático (Hostinger DNS + Vercel):** Se preferir publicar direto do GitHub sem subir arquivos manualmente a cada atualização, hospede o repositório na Vercel (já configurado com `vercel.json`) e, no **Editor de Zona DNS** da Hostinger, crie um registro `CNAME` com nome `escola` apontando para `cname.vercel-dns.com`.
+
 ---
 
 ## 4. Pós-deploy (checklist)
