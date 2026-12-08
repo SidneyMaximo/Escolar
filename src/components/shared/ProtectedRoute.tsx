@@ -25,7 +25,8 @@ export function ProtectedRoute({ allowedRoles }: ProtectedRouteProps) {
     return <Navigate to="/entrar" replace />;
   }
 
-  const effectiveRole = profile?.role || (session.user.user_metadata?.role as AppRole) || 'parent';
+  // Role vem SEMPRE do profile (protegido por RLS). Sem profile, trata como parent pendente.
+  const effectiveRole: AppRole = profile?.role ?? 'parent';
 
   // Se o usuário não for Admin e o cadastro ainda estiver pendente de liberação
   if (effectiveRole !== 'admin' && profile?.status === 'pending') {

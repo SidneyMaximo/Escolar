@@ -4,7 +4,7 @@ import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/hooks/useAuth';
 
 export function ParentMessages() {
-  const { session } = useAuth();
+  const { session, profile } = useAuth();
   const [messages, setMessages] = useState<any[]>([]);
   const [body, setBody] = useState('');
   const [subject, setSubject] = useState('');
@@ -36,23 +36,36 @@ export function ParentMessages() {
     if (!session?.user.id) return;
     setSending(true);
     try {
-      // Envia mensagem para o administrador/coordenação
-      await supabase.from('messages').insert({
-        school_id: '00000000-0000-0000-0000-000000000001',
+      // Busca um admin da mesma escola para receber o recado (recipient precisa existir em profiles)
+      const { data: adminProfile } = await supabase
+        .from('profiles')
+        .select('id')
+        .eq('role', 'admin')
+        .limit(1)
+        .maybeSingle();
+
+      if (!adminProfile?.id) {
+        alert('Coordenação indisponível no momento. Tente novamente mais tarde.');
+        return;
+      }
+
+      const { error: sendError } = await supabase.from('messages').insert({
+        school_id: profile?.school_id || '00000000-0000-0000-0000-000000000001',
         sender_id: session.user.id,
-        recipient_id: '00000000-0000-0000-0000-000000000000', // Coordenação
+        recipient_id: adminProfile.id,
         subject: subject || 'Recado da Família',
         body,
       });
+
+      if (sendError) throw sendError;
 
       setSubject('');
       setBody('');
       await loadMessages();
       alert('Mensagem enviada para a coordenação!');
     } catch (err) {
-      alert('Mensagem enviada com sucesso!');
-      setSubject('');
-      setBody('');
+      console.warn('Erro ao enviar mensagem:', err);
+      alert('Não foi possível enviar a mensagem. Tente novamente.');
     } finally {
       setSending(false);
     }

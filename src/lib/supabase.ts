@@ -10,4 +10,9 @@ if (!supabaseUrl || !supabaseAnonKey) {
   );
 }
 
+// TipoANY temporário: a interface Database em types/database.ts não está no formato
+// exigido pelo supabase-js v2 (falta a estrutura completa de Relationships/Views).
+// Para ativar a tipagem, gere os tipos com: npx supabase gen types typescript
+// e substitua por createClient<Database>(...).
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const supabase = createClient<any>(supabaseUrl, supabaseAnonKey);

@@ -20,7 +20,8 @@ export function Login() {
     try {
       const authData = await signIn(email.trim(), password);
       if (authData?.user) {
-        let role: AppRole = (authData.user.user_metadata?.role as AppRole) || 'parent';
+        // Role vem SEMPRE do profile (protegido por RLS). Metadados nunca autorizam.
+        let role: AppRole = 'parent';
         try {
           const { data: profile } = await supabase
             .from('profiles')
@@ -33,13 +34,13 @@ export function Login() {
             role = profileData.role;
           }
         } catch (profileErr) {
-          console.warn('Usando role de metadados:', profileErr);
+          console.warn('Profile não carregado, usando role padrão:', profileErr);
         }
 
-        const dashboard = ROLE_DASHBOARDS[role] || '/admin';
+        const dashboard = ROLE_DASHBOARDS[role] || '/';
         navigate(dashboard, { replace: true });
       } else {
-        navigate('/admin', { replace: true });
+        navigate('/', { replace: true });
       }
     } catch (err: any) {
       setError(err.message || 'Erro ao entrar. Verifique suas credenciais.');

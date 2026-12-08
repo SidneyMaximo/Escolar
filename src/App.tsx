@@ -53,6 +53,7 @@ import { ParentProjects } from '@/pages/parent/Projects';
 import { ParentReportCards } from '@/pages/parent/ReportCards';
 import { ParentGrades } from '@/pages/parent/Grades';
 import { ParentMessages } from '@/pages/parent/Messages';
+import { NotFound } from '@/pages/NotFound';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -127,8 +128,8 @@ export default function App() {
             </Route>
           </Route>
 
-          {/* Fallback */}
-          <Route path="*" element={<Home />} />
+          {/* Fallback: página 404 explícita em vez de renderizar a Home */}
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>
     </QueryClientProvider>

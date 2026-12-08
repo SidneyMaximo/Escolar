@@ -352,7 +352,30 @@ npm run preview
 
 ---
 
-## 11. Notas de Segurança
+## 11. Notas de Segurança (atualizado — 2026-12-08)
+
+### Correções de segurança aplicadas
+
+1. **Escalada de privilégio via user_metadata (CORRIGIDO).** Antes, `useAuth`, `Login` e `ProtectedRoute` usavam `user_metadata.role` como fallback de autorização — qualquer pessoa podia se cadastrar com `role: 'admin'` nos metadados e entrar no painel. Agora a autorização vem **exclusivamente** da tabela `profiles` (protegida por RLS). Sem profile, o usuário é tratado como `parent` com status `pending`.
+2. **Políticas RLS permissivas de enrollments (CORRIGIDO).** `enrollments_migration.sql` criou políticas com `USING (true)` para SELECT/UPDATE de qualquer usuário autenticado. Execute `supabase/rls_consolidation_fix.sql` no SQL Editor do Supabase para removê-las e recriar as políticas restritas por escola.
+3. **recipient_id inexistente em mensagens (CORRIGIDO).** `ParentMessages` agora busca um admin real da escola em vez de usar UUID fictício que violava a FK.
+4. **Rota 404 (CORRIGIDO).** `src/pages/NotFound.tsx` criado; rota `*` não renderiza mais a Home silenciosamente.
+
+### Pendências antes do deploy em produção
+
+- [ ] Executar `supabase/rls_consolidation_fix.sql` no SQL Editor do Supabase
+- [ ] Remover dados demo de localStorage (`escola_saas_all_users`, matrículas demo em `Enrollments.tsx`) quando sair do modo demonstração
+- [ ] Gerar tipos Supabase completos: `npx supabase gen types typescript` e substituir `createClient<any>` em `src/lib/supabase.ts`
+- [ ] Configurar SMTP de e-mails no Supabase (confirmação e recuperação de senha)
+- [ ] Adicionar rate limiting na rota pública de matrícula (via Edge Function ou Cloudflare)
+- [ ] Revisar `supabase/create-admin.sql` — trocar a senha padrão do admin e nunca subir este arquivo ao repositório público
+
+### Checklist de deploy
+
+1. `npm run build` deve completar sem erros (`tsc -b && vite build`)
+2. Variáveis de ambiente no provedor de hospedagem: `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY`
+3. Configurar redirect URLs no Supabase Auth (ver DEPLOY.md)
+4. Ver `DEPLOY.md` na raiz para instruções completas de publicação
 
 | Regra | Detalhe |
 |-------|---------|

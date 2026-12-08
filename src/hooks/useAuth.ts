@@ -33,14 +33,15 @@ export function useAuth() {
         console.warn('Erro ao carregar perfil do Supabase:', err);
       }
 
-      // Fallback seguro usando os metadados do auth.users (ex: criado via script SQL ou admin)
-      const metaRole = (session.user.user_metadata?.role as AppRole) || 'parent';
+      // Fallback: SEM role/status de user_metadata.
+      // Autorização vem SEMPRE da tabela profiles (protegida por RLS).
+      // Sem profile, o usuário é tratado como 'parent' pendente — nunca admin.
       return {
         id: session.user.id,
-        school_id: session.user.user_metadata?.school_id || '00000000-0000-0000-0000-000000000001',
-        full_name: session.user.user_metadata?.full_name || session.user.email || 'Usuário',
-        role: metaRole,
-        status: (metaRole === 'admin' ? 'approved' : session.user.user_metadata?.status || 'approved'),
+        school_id: '00000000-0000-0000-0000-000000000001',
+        full_name: session.user.email || 'Usuário',
+        role: 'parent',
+        status: 'pending',
         cpf: null,
         phone: null,
         avatar_url: null,

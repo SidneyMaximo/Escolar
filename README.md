@@ -126,6 +126,7 @@ Os scripts SQL estão organizados na pasta [`supabase/`](supabase/):
 5. [`teachers_migration.sql`](supabase/teachers_migration.sql): Colunas de e-mail institucional e turma responsável para educadores.
 6. [`users_approval_migration.sql`](supabase/users_approval_migration.sql): Coluna de status e políticas de liberação de usuários.
 7. [`student_projects_migration.sql`](supabase/student_projects_migration.sql): Compartilhamento de fotos e projetos entre professores e pais.
+8. [`rls_consolidation_fix.sql`](supabase/rls_consolidation_fix.sql): **⚠️ OBRIGATÓRIO antes de subir para produção.** Corrige políticas RLS permissivas criadas por migrations anteriores (qualquer usuário autenticado podia ler e alterar matrículas de outras famílias) e recria as versões restritas por escola.
 
 ---
 
