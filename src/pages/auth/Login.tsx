@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { signIn } from '@/lib/auth';
 import { ROLE_DASHBOARDS } from '@/types/roles';
 import { supabase } from '@/lib/supabase';
+import { DemoTrialButton } from '@/components/shared/DemoTrialButton';
 
 import type { AppRole } from '@/types/database';
 
@@ -96,6 +97,27 @@ export function Login() {
         <Link to="/cadastrar" className="font-medium text-primary hover:underline">
           Criar conta
         </Link>
+      </div>
+
+      <div className="relative pt-2">
+        <div className="absolute inset-0 flex items-center pt-2" aria-hidden="true">
+          <div className="w-full border-t border-border" />
+        </div>
+        <div className="relative flex justify-center text-xs uppercase">
+          <span className="bg-card px-2 text-muted-foreground">
+            ou experimente sem compromisso
+          </span>
+        </div>
+      </div>
+
+      <div className="space-y-2 text-center">
+        <DemoTrialButton
+          label="Testar Sistema Grátis por 24h (Modo Demo)"
+          className="flex w-full items-center justify-center gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-2.5 text-sm font-semibold text-amber-700 hover:bg-amber-500/20 transition-colors cursor-pointer"
+        />
+        <p className="text-xs text-muted-foreground">
+          Modo demonstração: seus testes ficam apenas no navegador e não alteram o banco de dados real.
+        </p>
       </div>
     </form>
   );

@@ -5,13 +5,14 @@ import { ROLE_DASHBOARDS } from '@/types/roles';
 import type { AppRole } from '@/types/database';
 import { supabase } from '@/lib/supabase';
 import { LoadingSpinner } from './LoadingSpinner';
+import { DemoExpiredScreen } from './DemoExpiredModal';
 
 interface ProtectedRouteProps {
   allowedRoles: AppRole[];
 }
 
 export function ProtectedRoute({ allowedRoles }: ProtectedRouteProps) {
-  const { session, profile, isLoading } = useAuth();
+  const { session, profile, isLoading, isDemoExpired } = useAuth();
 
   if (isLoading) {
     return (
@@ -22,6 +23,9 @@ export function ProtectedRoute({ allowedRoles }: ProtectedRouteProps) {
   }
 
   if (!session) {
+    if (isDemoExpired) {
+      return <DemoExpiredScreen />;
+    }
     return <Navigate to="/entrar" replace />;
   }
 

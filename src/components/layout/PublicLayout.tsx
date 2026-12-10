@@ -3,6 +3,8 @@ import { Link, Outlet, useLocation } from 'react-router-dom';
 import { GraduationCap, Menu, X, Phone, Mail, MapPin } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useSiteContent } from '@/lib/siteContent';
+import { DemoBanner } from '@/components/shared/DemoBanner';
+import { DemoTrialButton } from '@/components/shared/DemoTrialButton';
 
 const NAV_LINKS = [
   { to: '/', label: 'Início' },
@@ -25,6 +27,7 @@ export function PublicLayout() {
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
+      <DemoBanner />
       {/* Navbar */}
       <header className="sticky top-0 z-50 border-b border-border bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/80">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
@@ -53,7 +56,12 @@ export function PublicLayout() {
             ))}
           </nav>
 
-          <div className="hidden items-center gap-3 lg:flex">
+          <div className="hidden items-center gap-2 lg:flex">
+            <DemoTrialButton
+              label="Testar 24h"
+              hideWhenActive
+              className="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm font-semibold text-amber-700 hover:bg-amber-500/20 transition-colors cursor-pointer"
+            />
             <Link
               to="/entrar"
               className="rounded-lg px-4 py-2 text-sm font-medium text-primary hover:bg-primary/10"
@@ -98,6 +106,12 @@ export function PublicLayout() {
                 </Link>
               ))}
               <div className="mt-4 flex flex-col gap-2 border-t border-border pt-4">
+                <DemoTrialButton
+                  label="Testar Sistema Grátis (24h)"
+                  hideWhenActive
+                  onAfterAction={() => setMobileOpen(false)}
+                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-2 text-sm font-semibold text-amber-700 hover:bg-amber-500/20 transition-colors cursor-pointer"
+                />
                 <Link
                   to="/entrar"
                   onClick={() => setMobileOpen(false)}

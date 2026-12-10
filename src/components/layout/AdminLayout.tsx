@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { signOut } from '@/lib/auth';
+import { DemoBanner } from '@/components/shared/DemoBanner';
 
 const ADMIN_NAV = [
   { to: '/admin', label: 'Visão Geral', icon: LayoutDashboard },
@@ -108,6 +109,7 @@ export function AdminLayout() {
 
       {/* Main content */}
       <div className="flex flex-1 flex-col">
+        <DemoBanner />
         {/* Top bar */}
         <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b border-border bg-card/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-card/80">
           <button

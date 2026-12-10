@@ -1,7 +1,9 @@
 import { supabase } from './supabase';
+import { exitDemoMode, isDemoModeActive } from './demoTrial';
 import type { AppRole } from '@/types/database';
 
 export async function signIn(email: string, password: string) {
+  exitDemoMode();
   const { data, error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) throw error;
   return data;
@@ -58,6 +60,10 @@ export async function signUp(email: string, password: string, fullName: string, 
 }
 
 export async function signOut() {
+  if (isDemoModeActive()) {
+    exitDemoMode();
+    return;
+  }
   const { error } = await supabase.auth.signOut();
   if (error) throw error;
 }

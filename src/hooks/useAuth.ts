@@ -1,19 +1,35 @@
 import { useEffect, useState } from 'react';
 import type { AuthChangeEvent, Session } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
-import type { Profile, AppRole } from '@/types/database';
+import {
+  DEMO_TRIAL_CHANGED_EVENT,
+  getDemoSessionAndProfile,
+  isDemoModeActive,
+  isDemoTrialExpired,
+} from '@/lib/demoTrial';
+import type { Profile } from '@/types/database';
 
 interface AuthState {
   session: Session | null;
   profile: Profile | null;
   isLoading: boolean;
+  isDemo: boolean;
+  isDemoExpired: boolean;
 }
 
 export function useAuth() {
-  const [state, setState] = useState<AuthState>({
-    session: null,
-    profile: null,
-    isLoading: true,
+  const [state, setState] = useState<AuthState>(() => {
+    if (isDemoModeActive()) {
+      const { session, profile } = getDemoSessionAndProfile();
+      return { session, profile, isLoading: false, isDemo: true, isDemoExpired: false };
+    }
+    return {
+      session: null,
+      profile: null,
+      isLoading: true,
+      isDemo: false,
+      isDemoExpired: isDemoTrialExpired(),
+    };
   });
 
   useEffect(() => {
@@ -50,41 +66,113 @@ export function useAuth() {
       } as Profile;
     }
 
-    async function getInitialSession() {
+    async function syncAuthState() {
+      if (!mounted) return;
+      if (isDemoModeActive()) {
+        const { session, profile } = getDemoSessionAndProfile();
+        setState({ session, profile, isLoading: false, isDemo: true, isDemoExpired: false });
+        return;
+      }
+
       try {
         const { data: { session } } = await supabase.auth.getSession();
         if (!mounted) return;
 
         if (session) {
           const profile = await fetchProfile(session);
-          if (mounted) setState({ session, profile, isLoading: false });
+          if (mounted) {
+            setState({
+              session,
+              profile,
+              isLoading: false,
+              isDemo: false,
+              isDemoExpired: false,
+            });
+          }
         } else {
-          if (mounted) setState({ session: null, profile: null, isLoading: false });
+          if (mounted) {
+            setState({
+              session: null,
+              profile: null,
+              isLoading: false,
+              isDemo: false,
+              isDemoExpired: isDemoTrialExpired(),
+            });
+          }
         }
       } catch (err) {
         console.warn('Erro ao buscar sessão inicial:', err);
-        if (mounted) setState({ session: null, profile: null, isLoading: false });
+        if (mounted) {
+          setState({
+            session: null,
+            profile: null,
+            isLoading: false,
+            isDemo: false,
+            isDemoExpired: isDemoTrialExpired(),
+          });
+        }
       }
     }
 
-    getInitialSession();
+    syncAuthState();
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       async (_event: AuthChangeEvent, session: Session | null) => {
-        if (!mounted) return;
+        if (!mounted || isDemoModeActive()) return;
 
         if (session) {
           const profile = await fetchProfile(session);
-          if (mounted) setState({ session, profile, isLoading: false });
+          if (mounted) {
+            setState({
+              session,
+              profile,
+              isLoading: false,
+              isDemo: false,
+              isDemoExpired: false,
+            });
+          }
         } else {
-          if (mounted) setState({ session: null, profile: null, isLoading: false });
+          if (mounted) {
+            setState({
+              session: null,
+              profile: null,
+              isLoading: false,
+              isDemo: false,
+              isDemoExpired: isDemoTrialExpired(),
+            });
+          }
         }
       }
     );
 
+    function handleDemoChange() {
+      syncAuthState();
+    }
+
+    window.addEventListener(DEMO_TRIAL_CHANGED_EVENT, handleDemoChange);
+
+    // Verifica expiração do período de 24h em tempo real enquanto estiver em modo demo
+    const expiryTimer = window.setInterval(() => {
+      if (!mounted) return;
+      setState((prev) => {
+        if (prev.isDemo && !isDemoModeActive()) {
+          return {
+            session: null,
+            profile: null,
+            isLoading: false,
+            isDemo: false,
+            isDemoExpired: true,
+          };
+        }
+        return prev;
+      });
+    }, 5000);
+
     return () => {
       mounted = false;
       subscription.unsubscribe();
+      window.removeEventListener(DEMO_TRIAL_CHANGED_EVENT, handleDemoChange);
+      window.clearInterval(expiryTimer);
     };
   }, []);
 

@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, BookOpen, Heart, Shield, Star } from 'lucide-react';
 import { useSiteContent } from '@/lib/siteContent';
+import { DemoTrialButton } from '@/components/shared/DemoTrialButton';
 
 export function Home() {
   const content = useSiteContent();
@@ -41,6 +42,10 @@ export function Home() {
               >
                 {hero.ctaSecondaryText || 'Conheça a Escola'}
               </Link>
+              <DemoTrialButton
+                label="Testar Grátis 24h (Demo)"
+                className="inline-flex items-center gap-2 rounded-xl border border-amber-500/50 bg-amber-500/15 px-5 py-3 text-base font-semibold text-amber-800 backdrop-blur-sm hover:bg-amber-500/25 transition-colors cursor-pointer"
+              />
             </div>
           </div>
         </div>

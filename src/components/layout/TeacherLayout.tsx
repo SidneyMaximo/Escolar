@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { signOut } from '@/lib/auth';
+import { DemoBanner } from '@/components/shared/DemoBanner';
 
 const TEACHER_NAV = [
   { to: '/professor', label: 'Visão Geral', icon: LayoutDashboard },
@@ -99,6 +100,7 @@ export function TeacherLayout() {
       </aside>
 
       <div className="flex flex-1 flex-col">
+        <DemoBanner />
         <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b border-border bg-card/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-card/80">
           <button
             onClick={() => setSidebarOpen(true)}

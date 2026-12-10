@@ -1,5 +1,10 @@
 import { useState, useEffect } from 'react';
 import { supabase } from './supabase';
+import {
+  DEMO_SITE_CONTENT_STORAGE_KEY,
+  DEMO_TRIAL_CHANGED_EVENT,
+  isDemoModeActive,
+} from './demoTrial';
 
 export interface SchoolInfo {
   name: string;
@@ -123,9 +128,13 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
 
 const STORAGE_KEY = 'escola_saas_site_content';
 
+function activeSiteContentKey(): string {
+  return isDemoModeActive() ? DEMO_SITE_CONTENT_STORAGE_KEY : STORAGE_KEY;
+}
+
 export function getLocalSiteContent(): SiteContent {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(activeSiteContentKey());
     if (raw) {
       const parsed = JSON.parse(raw);
       return {
@@ -144,12 +153,17 @@ export function getLocalSiteContent(): SiteContent {
 }
 
 export async function saveSiteContent(content: SiteContent): Promise<void> {
-  // 1. Salva no localStorage imediatamente para reatividade em tempo real no frontend
+  // 1. Salva no localStorage (em chave separada quando estiver em Modo Demo)
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(content));
+    localStorage.setItem(activeSiteContentKey(), JSON.stringify(content));
     window.dispatchEvent(new Event('site_content_updated'));
   } catch (e) {
     console.warn('Erro ao salvar localmente:', e);
+  }
+
+  // Em Modo Demo (24h), não envia nenhuma alteração para o Supabase real
+  if (isDemoModeActive()) {
+    return;
   }
 
   // 2. Tenta sincronizar com a tabela site_content no Supabase
@@ -203,7 +217,7 @@ export function useSiteContent() {
           .eq('school_id', '00000000-0000-0000-0000-000000000001')
           .maybeSingle();
 
-        if (!error && data) {
+        if (!error && data && !isDemoModeActive()) {
           const merged: SiteContent = {
             hero: data.hero && Object.keys(data.hero).length > 0 ? data.hero : DEFAULT_SITE_CONTENT.hero,
             about: data.about && Object.keys(data.about).length > 0 ? data.about : DEFAULT_SITE_CONTENT.about,
@@ -220,14 +234,23 @@ export function useSiteContent() {
       }
     }
 
-    loadRemote();
+    if (!isDemoModeActive()) {
+      loadRemote();
+    }
 
     function handleUpdate() {
       setContent(getLocalSiteContent());
+      if (!isDemoModeActive()) {
+        loadRemote();
+      }
     }
 
     window.addEventListener('site_content_updated', handleUpdate);
-    return () => window.removeEventListener('site_content_updated', handleUpdate);
+    window.addEventListener(DEMO_TRIAL_CHANGED_EVENT, handleUpdate);
+    return () => {
+      window.removeEventListener('site_content_updated', handleUpdate);
+      window.removeEventListener(DEMO_TRIAL_CHANGED_EVENT, handleUpdate);
+    };
   }, []);
 
   return content;
